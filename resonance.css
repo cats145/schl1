@@ -1,0 +1,85 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overscroll-behavior: none;   /* no pull-to-refresh while dragging a page */
+    touch-action: none;          /* let turn.js handle swipes/drags on phones */
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: 64px;        /* room for the prev/next bar */
+    overflow: hidden;
+    background: radial-gradient(hotpink, white);
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* turn.js sets width/height inline; keep flex from squeezing the book */
+.meow {
+    flex: none;
+}
+
+.meow .page {
+    background: #fff;
+}
+
+.meow img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border: 1px solid rgb(255, 205, 129);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* Prev / next bar (works on phones where corner-dragging is fiddly) */
+.nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 64px;
+    padding-bottom: env(safe-area-inset-bottom);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    z-index: 10;
+}
+
+.nav button {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: #c2185b;
+    font-size: 30px;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+    cursor: pointer;
+}
+
+.nav button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+#pageLabel {
+    min-width: 80px;
+    text-align: center;
+    font-weight: 600;
+    color: #333;
+}

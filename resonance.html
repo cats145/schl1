@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="papa D dragon">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Resonance</title>
+    <link rel="stylesheet" href="resonance.css">
+</head>
+<body>
+    <div class="meow">
+        <div>
+            <img src="magazine-page001.jpg">
+        </div>
+        <div>
+            <img src="magazine-page002.jpg">
+        </div>
+        <div>
+           <img src="magazine-page003.jpg">
+        </div>
+        <div>
+            <img src="magazine-page004.jpg">
+        </div>
+        <div>
+            <img src="magazine-page005.jpg">
+        </div>
+        <div>
+           <img src="magazine-page006.jpg">
+        </div>
+        <div>
+            <img src="magazine-page007.jpg">
+        </div>
+        <div>
+            <img src="magazine-page008.jpg">
+        </div>
+        <div>
+            <img src="magazine-page009.jpg">
+        </div>
+        <div>
+            <img src="magazine-page010.jpg">
+        </div>
+        <div>
+           <img src="magazine-page011.jpg">
+        </div>
+        <div>
+            <img src="magazine-page012.jpg">
+        </div>
+        <div>
+           <img src="magazine-page013.jpg">
+        </div>
+        <div>
+           <img src="magazine-page014.jpg">
+        </div>
+        <div>
+            <img src="magazine-page015.jpg">
+        </div>
+        <div>
+            <img src="magazine-page016.jpg">
+        </div>
+        <div>
+            <img src="magazine-page017.jpg">
+        </div>
+        <div>
+           <img src="magazine-page018.jpg">
+        </div>
+        <div>
+            <img src="magazine-page019.jpg">
+        </div>
+        <div>
+            <img src="magazine-page020.jpg">
+        </div>
+        <div>
+           <img src="magazine-page021.jpg">
+        </div>
+        <div>
+            <img src="magazine-page022.jpg">
+        </div>
+        <div>
+            <img src="magazine-page023.jpg">
+        </div>
+        <div>
+            <img src="magazine-page024.jpg">
+        </div>
+        <div>
+            <img src="magazine-page025.jpg">
+        </div>
+        <div>
+            <img src="magazine-page026.jpg">
+        </div>
+        <div>
+            <img src="magazine-page027.jpg">
+        </div>
+        <div>
+            <img src="magazine-page028.jpg">
+        </div>
+    </div>
+
+    <div class="nav">
+        <button id="prev" type="button" aria-label="Previous page">&#8249;</button>
+        <span id="pageLabel"></span>
+        <button id="next" type="button" aria-label="Next page">&#8250;</button>
+    </div>
+
+    <script src="jquery-3.7.1.min.js.js"></script>
+    <script src="turn.js"></script>
+    <script>
+var $book = $(".meow");
+var BREAKPOINT = 900;   // two-page spread only on wide, landscape screens
+var MAX_PAGE_W = 520;   // max width of a single page in px
+var BAR = 64;           // height of the prev/next bar
+var PAD = 12;           // breathing room around the book
+var ratio = 1.414;      // page height / width (replaced by the real image ratio)
+var last = "";
+
+function vw() { return document.documentElement.clientWidth || window.innerWidth; }
+function vh() { return window.innerHeight; }
+
+function getMode() {
+    return (vw() >= BREAKPOINT && vw() > vh()) ? "double" : "single";
+}
+
+// Largest book that fits BOTH the visible width and height
+function calcSize(mode) {
+    var pages = mode === "double" ? 2 : 1;
+    var availW = vw() - PAD * 2;
+    var availH = vh() - BAR - PAD * 2;
+
+    var pageW = Math.min(availW / pages, MAX_PAGE_W);
+    var pageH = pageW * ratio;
+    if (pageH > availH) {
+        pageH = availH;
+        pageW = pageH / ratio;
+    }
+    pageW = Math.max(Math.floor(pageW), 120);
+    return { width: pageW * pages, height: Math.floor(pageW * ratio) };
+}
+
+function updateUI() {
+    var n = $book.turn("pages");
+    var view = $book.turn("view").filter(Boolean);
+    $("#pageLabel").text((view.length > 1 ? view[0] + "\u2013" + view[1] : view[0]) + " / " + n);
+    $("#prev").prop("disabled", view[0] <= 1);
+    $("#next").prop("disabled", view[view.length - 1] >= n);
+}
+
+function resizeBook() {
+    var mode = getMode();
+    var s = calcSize(mode);
+    var key = mode + s.width + "x" + s.height;
+    if (key === last) return;
+    last = key;
+    if ($book.turn("display") !== mode) $book.turn("display", mode);
+    $book.turn("size", s.width, s.height);
+    updateUI();
+}
+
+function initBook() {
+    var mode = getMode();
+    var s = calcSize(mode);
+    last = mode + s.width + "x" + s.height;
+
+    $book.turn({
+        width: s.width,
+        height: s.height,
+        display: mode,
+        autoCenter: true,
+        gradients: true,
+        acceleration: true,
+        duration: 800,
+        when: { turned: updateUI }
+    });
+    updateUI();
+
+    $("#prev").on("click", function () { $book.turn("previous"); });
+    $("#next").on("click", function () { $book.turn("next"); });
+    $(document).on("keydown", function (e) {
+        if (e.key === "ArrowLeft") $book.turn("previous");
+        if (e.key === "ArrowRight") $book.turn("next");
+    });
+
+    var timer;
+    function schedule() { clearTimeout(timer); timer = setTimeout(resizeBook, 120); }
+    $(window).on("resize orientationchange", schedule);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", schedule);
+}
+
+// Read the real page proportions from the first image before building the book
+var firstImg = new Image();
+firstImg.onload = function () {
+    if (this.naturalWidth) ratio = this.naturalHeight / this.naturalWidth;
+    initBook();
+};
+firstImg.onerror = initBook;
+firstImg.src = $book.find("img").first().attr("src");
+    </script>
+</body>
+</html>
