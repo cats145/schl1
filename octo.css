@@ -20,7 +20,7 @@ body {
     min-height: 100dvh;
     padding-bottom: 64px;        /* room for the prev/next bar */
     overflow: hidden;
-    background: radial-gradient(hotpink, white);
+    background: #e9dcc0 url("marble.jpg") center / cover no-repeat;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -82,4 +82,7 @@ body {
     text-align: center;
     font-weight: 600;
     color: #333;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .85);  /* readable over the marble */
 }
